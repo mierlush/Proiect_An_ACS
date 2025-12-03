@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Elev • QuizOn</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .big-input {font-size:24px; text-align:center; letter-spacing:5px; width:300px; padding:20px; margin:20px auto; display:block}
+    .big-btn {padding:18px 40px; font-size:20px}
+    .timer {font-size:28px; color:#e74c3c; font-weight:bold; margin:20px 0}
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">QuizOn</div>
+    <div id="userInfo"></div>
+    <button onclick="logout()" class="secondary small">Logout</button>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. Introducere cod -->
+    <section id="loadSection" class="card">
+      <h2>Bine ai venit, elev!</h2>
+      <p>Introdu codul primit de la profesor:</p>
+      <input id="codeInput" class="big-input" placeholder="ABC123" maxlength="10" style="text-transform:uppercase">
+      <button onclick="loadTest()" class="primary big-btn">Start Test</button>
+      <div id="msg" class="muted" style="margin-top:15px; font-size:18px"></div>
+    </section>
+
+    <!-- 2. Testul în desfășurare -->
+    <section id="testArea" class="card hidden">
+      <h2 id="testTitle" style="margin:0 0 10px 0; color:#2c3e50"></h2>
+      <div class="timer">Timp rămas: <span id="timer">--:--</span></div>
+      <form id="quizForm"></form>
+      <div class="row" style="margin-top:40px">
+        <button type="button" onclick="submitTest()" class="primary big-btn">Trimite răspunsurile</button>
+      </div>
+    </section>
+
+    <!-- 3. Rezultat final -->
+    <section id="resultArea" class="card hidden">
+      <h2 style="color:#27ae60">Test finalizat!</h2>
+      <p id="score" style="font-size:28px; margin:30px 0"></p>
+      <button onclick="location.reload()" class="primary big-btn">Test nou</button>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    checkLogin('student');
+
+    // Enter = Start
+    document.getElementById('codeInput').addEventListener('keypress', e => {
+      if (e.key === 'Enter') loadTest();
+    });
+  </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a7991883acf186a',t:'MTc2NDY2NTM0MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

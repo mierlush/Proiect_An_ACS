@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>QuizOn - Autentificare</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="card auth-card">
+        <div class="brand">QuizOn</div>
+
+        <section id="loginForm">
+            <h2>Autentificare</h2>
+            <input id="loginNick" placeholder="Nickname" autocomplete="off">
+            <input id="loginPass" type="password" placeholder="Parolă">
+            <div class="row">
+                <button id="btnLogin">Intră în cont</button>
+                <button id="showRegister" class="secondary">Înregistrare</button>
+            </div>
+        </section>
+
+        <section id="registerForm" style="display:none">
+            <h2>Înregistrare</h2>
+            <input id="regFirst" placeholder="Prenume">
+            <input id="regNick" placeholder="Nickname (unic)">
+            <input id="regPass" type="password" placeholder="Parolă (min 4 caractere)">
+            <select id="regRole">
+                <option value="student">Elev</option>
+                <option value="teacher">Profesor</option>
+            </select>
+            <div class="row">
+                <button id="btnRegister">Creează cont</button>
+                <button id="showLogin" class="secondary">Înapoi</button>
+            </div>
+        </section>
+
+        <div class="muted" id="msg"></div>
+    </main>
+
+    <script>
+        const msg = document.getElementById('msg');
+        function showMsg(text, error=false) {
+            msg.textContent = text;
+            msg.style.color = error ? '#e74c3c' : '#27ae60';
+        }
+
+        document.getElementById('showRegister').onclick = () => {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'block';
+        };
+        document.getElementById('showLogin').onclick = () => {
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('loginForm').style.display = 'block';
+        };
+
+        document.getElementById('btnRegister').onclick = async () => {
+            const first = document.getElementById('regFirst').value.trim();
+            const nick = document.getElementById('regNick').value.trim();
+            const pass = document.getElementById('regPass').value;
+            const role = document.getElementById('regRole').value;
+
+            if (!first || !nick || pass.length < 4) return showMsg('Completează corect toate câmpurile!', true);
+
+            // MODIFICAT AICI: auth.php
+            const res = await fetch('auth.php', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({action:'register', first, nick, pass, role})
+            });
+            const data = await res.json();
+            if (data.success) {
+                showMsg('Cont creat! Te poți loga acum.');
+                document.getElementById('showLogin').click();
+            } else {
+                showMsg(data.msg || 'Eroare', true);
+            }
+        };
+
+        document.getElementById('btnLogin').onclick = async () => {
+            const nick = document.getElementById('loginNick').value.trim();
+            const pass = document.getElementById('loginPass').value;
+            
+            // MODIFICAT AICI: auth.php
+            const res = await fetch('auth.php', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({action:'login', nick, pass})
+            });
+            const data = await res.json();
+            if (data.success) {
+                if (data.role === 'admin') location.href = 'admin.html';
+                else if (data.role === 'teacher') location.href = 'teacher.html';
+                else location.href = 'student.html';
+            } else {
+                showMsg('Nickname sau parolă greșită!', true);
+            }
+        };
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a7993561bf31864',t:'MTc2NDY2NTQxNC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
